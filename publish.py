@@ -60,10 +60,18 @@ def main():
     if os.path.exists(OUT):
         with open(OUT, encoding='utf-8') as f:
             if f.read() == html:
-                if not check:
-                    log('No change since the last publish.')
-                else:
+                if check:
                     print('Clean, and the same as the published copy.')
+                    return 0
+                # Nothing new, but an earlier upload may have failed: send anything not uploaded yet.
+                git('fetch', '-q', 'origin')
+                ahead = git('rev-list', '--count', 'origin/main..main').stdout.strip()
+                if ahead and ahead != '0':
+                    p = git('push', 'origin', 'main')
+                    log("Uploaded what an earlier run couldn't." if p.returncode == 0 else
+                        'Upload failed again: ' + p.stderr.strip()[-300:])
+                    return 0 if p.returncode == 0 else 4
+                log('No change since the last publish.')
                 return 0
     if check:
         print('Clean. It would publish a new copy.')

@@ -8,3 +8,6 @@ PC when you pick it; nothing is uploaded). Your ticks and settings stay in your 
 
 This repository only holds the published page (`index.html`). The guide is built elsewhere and updated
 weekly; `publish.py` copies each new build here and uploads it.
+
+**How it stays up to date:** the guide updates itself every Friday. A daily task on the publisher's PC
+("POE2 Leveling Ledger publish", 10:43) runs `publish.py`, which uploads a new copy only when the guide changed.
